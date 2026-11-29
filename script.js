@@ -718,7 +718,7 @@ document.addEventListener('DOMContentLoaded', () => {
       id: 'lucky_one',
       category: 'special',
       title: 'Везунчик',
-      desc: 'Зірвала рідкісний Головний Приз на Колесі Фортуни (шанс 4%)!',
+      desc: 'Зірвала рідкісний Головний Приз на Колесі Фортуни (шанс 9%)!',
       hint: 'Крути Колесо Фортуни — тобі має випасти золотий сектор.',
       icon: '🍀',
       required: false
@@ -1016,7 +1016,7 @@ document.addEventListener('DOMContentLoaded', () => {
       desc: 'НЕЙМОВІРНО! Ти зірвала Головний Новорічний Приз! Твоє найзаповітніше бажання обов\'язково здійсниться!',
       bg: '#f59e0b',
       text: '#1e0d05',
-      chance: 4,
+      chance: 9,
       isGrand: true
     },
     {
@@ -1026,7 +1026,7 @@ document.addEventListener('DOMContentLoaded', () => {
       desc: 'Міцні, найтепліші та найзатишніші дружні обійми від Kir у новому році!',
       bg: '#991b1b',
       text: '#fffbeb',
-      chance: 14
+      chance: 13
     },
     {
       id: 2,
@@ -1035,7 +1035,7 @@ document.addEventListener('DOMContentLoaded', () => {
       desc: 'Ексклюзивний новорічний мем ручної роботи, створений спеціально для тебе!',
       bg: '#065f46',
       text: '#f0fdf4',
-      chance: 14
+      chance: 13
     },
     {
       id: 3,
@@ -1044,7 +1044,7 @@ document.addEventListener('DOMContentLoaded', () => {
       desc: 'Секретне побажання: нехай кожен день 2027 року приносить тобі посмішку і спокій!',
       bg: '#b45309',
       text: '#fffbeb',
-      chance: 14
+      chance: 13
     },
     {
       id: 4,
@@ -1053,7 +1053,7 @@ document.addEventListener('DOMContentLoaded', () => {
       desc: 'Велике горнятко гарячого шоколаду з маршмелоу та корицею для затишного вечора!',
       bg: '#451a03',
       text: '#fed7aa',
-      chance: 14
+      chance: 13
     },
     {
       id: 5,
@@ -1080,7 +1080,7 @@ document.addEventListener('DOMContentLoaded', () => {
       desc: 'Особистий новорічний вайб та пісня, яка звучить тільки для тебе!',
       bg: '#4c1d95',
       text: '#f3e8ff',
-      chance: 14
+      chance: 13
     }
   ];
 
@@ -1197,8 +1197,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function pickWeightedSector() {
     const rand = Math.random() * 100;
-    if (rand < 4) return 0; // 4% шанс на Головний приз
-    return Math.floor(Math.random() * 7) + 1; // 1..7 рівномірно
+    if (rand < 9) return 0; // 9% шанс на Головний приз
+    return Math.floor(Math.random() * 7) + 1; // 1..7 рівномірно (по 13%)
   }
 
   function spinWheel() {
@@ -2524,16 +2524,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const memoryStep = document.getElementById('memoryStep');
 
   const validKeychainAnswers = [
-    'мішечок', 'мішок', 'мішечки', 'мішочок', 'мішочек', 'мішечик', 'міщечок',
+    'мішечок', 'мішок', 'мішечки', 'мішки', 'мішочок', 'мішочек', 'мішечик', 'міщечок',
     'святковиймішечок', 'новорічниймішечок', 'подарунковиймішечок',
-    'мешочек', 'мешок', 'мешочик', 'pouch'
+    'носок', 'носочок', 'носочки', 'носочек', 'новорічнийносок', 'святковийносок', 'різдвянийносок',
+    'шкарпетка', 'шкарпеточка', 'новорічнашкарпетка', 'різдвянашкарпетка', 'святковашкарпетка',
+    'чобіток', 'чоботок', 'різдвянийчобіток', 'новорічнийчобіток', 'сапожок', 'чулок',
+    'торбинка', 'торбиночка', 'торба', 'пакунок', 'пакуночок',
+    'мешочек', 'мешок', 'мешочик', 'pouch', 'sock', 'stocking'
   ];
 
   function isKeychainValid(val) {
     const clean = val.trim().toLowerCase().replace(/[^a-zа-яіїєґ0-9]/gi, '');
     if (clean.length < 4) return false;
     if (validKeychainAnswers.some(ans => clean === ans || clean.includes(ans))) return true;
-    for (const valid of ['мішечок', 'мішок', 'мешочек']) {
+    for (const valid of ['мішок', 'носок', 'мешок', 'чулок', 'торба']) {
+      if (levenshtein(clean, valid) <= 1) return true;
+    }
+    for (const valid of ['мішечок', 'носочок', 'шкарпетка', 'чобіток', 'сапожок', 'торбинка', 'пакунок', 'мешочек']) {
       if (levenshtein(clean, valid) <= 2) return true;
     }
     return false;
@@ -2569,6 +2576,7 @@ document.addEventListener('DOMContentLoaded', () => {
       keychainSubmitBtn.style.background = '#22c55e';
 
       questProgress.isKeychainDone = true;
+      questProgress.keychainAnswer = val;
       saveQuestProgress();
       const kToMem = document.getElementById('keychainToMemoryDirectBtn');
       if (kToMem) kToMem.classList.remove('hidden');
@@ -3025,7 +3033,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 5. Мішечок
     if (questProgress.isKeychainDone) {
       if (keychainInput) {
-        keychainInput.value = 'Мішечок';
+        keychainInput.value = questProgress.keychainAnswer || 'Мішечок';
         keychainInput.disabled = true;
       }
       if (keychainSubmitBtn) {
