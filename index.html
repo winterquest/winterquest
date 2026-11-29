@@ -506,17 +506,23 @@
         <div class="step-nav-row hidden" id="emojiNavRow">
           <span></span>
           <button type="button" id="emojiToKeychainBtn" class="step-nav-btn forward-btn">
-            <span>До загадки про брелок ➔</span>
+            <span>До другої загадки ➔</span>
           </button>
         </div>
       </div>
 
-      <!-- ЗАГАДКА 2: БРЕЛОК (РЕЧ-МАНДРІВНИК) -->
+      <!-- ЗАГАДКА 2: МІШЕЧОК -->
       <div class="quest-step-block hidden" id="keychainStep">
         <div class="step-badge-num">Крок 2 із 3</div>
-        <span class="step-icon-top">🗝️</span>
-        <h3 class="step-question-text">
-          «Маленька річ, яка може подорожувати разом із тобою, побачити багато місць, але завжди повертатися додому. Що це?»
+        <span class="step-icon-top">🎀</span>
+        <h3 class="step-question-text poem-riddle-text">
+          Я не скриня і не кишеня,<br>
+          Та зберігаю щось для тебе.<br>
+          Маю форму невеличку,<br>
+          Зав'язали міцно стрічку.<br>
+          Не дзвеню, як брелок у руці,<br>
+          Але сюрприз ховаю в собі.<br>
+          <span class="riddle-what-is-it">Що це?</span>
         </h3>
 
         <div class="step-nav-row" id="keychainNavRow">
@@ -530,22 +536,22 @@
 
         <form id="keychainForm" class="quest-input-form" onsubmit="return false;" novalidate>
           <div class="friend-input-wrapper">
-            <span class="friend-icon">🎒</span>
-            <input type="text" id="keychainInput" class="friend-input" placeholder="Введи назву предмета...">
+            <span class="friend-icon">🎀</span>
+            <input type="text" id="keychainInput" class="friend-input" placeholder="Введи відповідь...">
             <button type="submit" id="keychainSubmitBtn" class="friend-check-btn">
               <span>Відповісти</span>
             </button>
           </div>
           <div id="keychainError" class="friend-error-note hidden">
-            <span>Підказка: чіпляється на рюкзак, сумку або ключі! 🗝️</span>
+            <span>Підказка: невеликий святковий пакунок зі стрічкою для сюрпризу! 🎀</span>
           </div>
         </form>
 
-        <!-- Анімований підвішений брелок (відкривається при вірній відповіді) -->
+        <!-- Анімований святковий мішечок (відкривається при вірній відповіді) -->
         <div id="keychainRewardBox" class="keychain-reward-area hidden">
-          <p class="keychain-instruction">🎉 Точно, брелок! Торкнися його, щоб почути святковий дзвін!</p>
+          <p class="keychain-instruction">🎉 Точно, мішечок! Торкнися його, щоб почути святковий дзвін!</p>
           <div class="hanging-keychain-wrapper" id="swingingKeychain">
-            <img src="keychain.png" alt="Новорічний святковий брелок" class="keychain-graphic">
+            <img src="pouch.png" alt="Новорічний святковий мішечок" class="keychain-graphic">
           </div>
           <button id="toMemoryStepBtn" class="festive-action-btn next-to-memory-btn">
             <span>До головної загадки зі спогадом ➔</span>
@@ -563,7 +569,7 @@
 
         <div class="step-nav-row" id="memoryNavRow">
           <button type="button" id="memoryBackToKeychainBtn" class="step-nav-btn back-btn">
-            <span>⬅️ До загадки про брелок</span>
+            <span>⬅️ До другої загадки</span>
           </button>
         </div>
 

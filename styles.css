@@ -1466,6 +1466,17 @@ html, body {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
 }
 
+.poem-riddle-text {
+  font-size: 1.14rem;
+  line-height: 1.56;
+}
+
+.riddle-what-is-it {
+  display: inline-block;
+  margin-top: 6px;
+  color: #fde047;
+}
+
 .quest-input-form {
   max-width: 440px;
   margin: 0 auto;
@@ -1514,7 +1525,7 @@ html, body {
 }
 
 .hanging-keychain-wrapper {
-  width: 102px;
+  width: 122px;
   margin: 0 auto 12px;
   cursor: pointer;
   transform-origin: top center;
@@ -3147,6 +3158,7 @@ html, body {
 
   .emoji-rebus-display { font-size: 1.6rem; gap: 4px; }
   .step-question-text { font-size: 1.12rem; }
+  .poem-riddle-text { font-size: 0.98rem; line-height: 1.5; }
   .polaroid-frame-card { max-width: 295px; padding: 10px 10px 12px; }
   .puzzle-board-wrap { max-width: 255px; }
 

@@ -2524,16 +2524,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const memoryStep = document.getElementById('memoryStep');
 
   const validKeychainAnswers = [
-    'брелок', 'брелочок', 'брелочек', 'брелоки', 'брелочки',
-    'брелок для ключів', 'брелок для ключів', 'брелочок для ключів',
-    'keychain', 'ключниця'
+    'мішечок', 'мішок', 'мішечки', 'мішочок', 'мішочек', 'мішечик', 'міщечок',
+    'святковиймішечок', 'новорічниймішечок', 'подарунковиймішечок',
+    'мешочек', 'мешок', 'мешочик', 'pouch'
   ];
 
   function isKeychainValid(val) {
     const clean = val.trim().toLowerCase().replace(/[^a-zа-яіїєґ0-9]/gi, '');
-    if (!clean) return false;
-    if (validKeychainAnswers.some(ans => clean.includes(ans) || ans.includes(clean))) return true;
-    for (const valid of ['брелок', 'брелочок', 'брелочек']) {
+    if (clean.length < 4) return false;
+    if (validKeychainAnswers.some(ans => clean === ans || clean.includes(ans))) return true;
+    for (const valid of ['мішечок', 'мішок', 'мешочек']) {
       if (levenshtein(clean, valid) <= 2) return true;
     }
     return false;
@@ -2548,7 +2548,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!val) {
         recordMistake();
-        showFestiveTooltip(keychainInput, "Введи назву предмета-мандрівника! 🎒🗝️");
+        showFestiveTooltip(keychainInput, "Введи відповідь на загадку! 🎀✨");
         return;
       }
 
@@ -2565,7 +2565,7 @@ document.addEventListener('DOMContentLoaded', () => {
       playToneEffect('fanfare');
       keychainInput.disabled = true;
       keychainSubmitBtn.disabled = true;
-      keychainSubmitBtn.innerHTML = '<span>Вірно! 🗝️✨</span>';
+      keychainSubmitBtn.innerHTML = '<span>Вірно! 🎀✨</span>';
       keychainSubmitBtn.style.background = '#22c55e';
 
       questProgress.isKeychainDone = true;
@@ -2958,9 +2958,9 @@ document.addEventListener('DOMContentLoaded', () => {
           } else if (questProgress.isMemoryDone) {
             resumeStageDesc.textContent = 'Ти збираєш святковий фото-пазл 📸';
           } else if (questProgress.isKeychainDone) {
-            resumeStageDesc.textContent = 'Ти розгадала брелок, попереду головний спогад ✨';
+            resumeStageDesc.textContent = 'Ти розгадала мішечок, попереду головний спогад ✨';
           } else if (questProgress.isEmojiDone) {
-            resumeStageDesc.textContent = 'Емодзі-ребус розгадано, чекає брелок 🗝️';
+            resumeStageDesc.textContent = 'Емодзі-ребус розгадано, попереду друга загадка 🎀';
           } else if (questProgress.isPizzaDone) {
             resumeStageDesc.textContent = 'Шифр піци розгадано! Наступні зимові загадки чекають 🍕';
           } else if (questProgress.isFriendDone) {
@@ -3022,15 +3022,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (emojiNavRow) emojiNavRow.classList.remove('hidden');
     }
 
-    // 5. Брелок
+    // 5. Мішечок
     if (questProgress.isKeychainDone) {
       if (keychainInput) {
-        keychainInput.value = 'Брелок';
+        keychainInput.value = 'Мішечок';
         keychainInput.disabled = true;
       }
       if (keychainSubmitBtn) {
         keychainSubmitBtn.disabled = true;
-        keychainSubmitBtn.innerHTML = '<span>Вірно! 🗝️✨</span>';
+        keychainSubmitBtn.innerHTML = '<span>Вірно! 🎀✨</span>';
         keychainSubmitBtn.style.background = '#22c55e';
       }
       if (keychainRewardBox) keychainRewardBox.classList.remove('hidden');
