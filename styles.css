@@ -1185,30 +1185,135 @@ html, body {
   color: #fde047;
 }
 
+.pizza-overall-badge {
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #1e0d05;
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+}
+
 .clue-text {
-  font-size: 0.88rem;
-  line-height: 1.5;
+  font-size: 0.86rem;
+  line-height: 1.45;
   color: #fffbeb;
   margin-bottom: 10px;
+}
+
+.pizza-recipes-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.pizza-tab-chip {
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: rgba(15, 8, 3, 0.72);
+  border: 1.5px solid rgba(254, 240, 138, 0.28);
+  color: #fde68a;
+  transition: all 0.25s ease;
+}
+
+.pizza-tab-chip.active {
+  background: rgba(217, 119, 6, 0.34);
+  border-color: #fde047;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+}
+
+.pizza-tab-chip.done {
+  background: rgba(22, 163, 74, 0.28);
+  border-color: #4ade80;
+  color: #bbf7d0;
+}
+
+.active-recipe-box {
+  background: rgba(20, 10, 4, 0.78);
+  border: 1.5px solid rgba(245, 158, 11, 0.45);
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.recipe-name-heading {
+  font-family: var(--font-title);
+  font-size: 1.05rem;
+  color: #fde047;
+  margin-bottom: 6px;
+}
+
+.recipe-needs-block {
+  margin-bottom: 8px;
+}
+
+.recipe-needs-label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.pizza-requirements-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.req-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(254, 240, 138, 0.35);
+  color: #fef3c7;
+}
+
+.req-pill.done {
+  background: rgba(21, 128, 61, 0.45);
+  border-color: #4ade80;
+  color: #dcfce7;
+}
+
+.req-mini-pep {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.pizza-hint-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.9rem;
+  line-height: 1.48;
+  color: #fef3c7;
+  border-left: 3px solid #f59e0b;
+  padding-left: 10px;
+  margin: 0;
 }
 
 .highlight-pep {
   color: #ef4444;
   font-weight: 700;
   text-decoration: underline;
-}
-
-.clue-status-tracker {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.82rem;
-  color: #fde68a;
-}
-
-.tracker-dots {
-  display: flex;
-  gap: 6px;
 }
 
 .topping-feedback-bubble {
@@ -1318,7 +1423,17 @@ html, body {
   font-size: 1.35rem;
   line-height: 1;
   pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+}
+
+.pep-slice-svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+  pointer-events: none;
 }
 
 .spot-num {
@@ -1350,16 +1465,29 @@ html, body {
   box-shadow: 0 0 30px #fde047, 0 0 45px rgba(239, 68, 68, 1);
 }
 
-.pep-spot.clicked-correct {
+.pizza-hotspot.picked-topping {
   background: radial-gradient(circle at 35% 35%, #4ade80 0%, #16a34a 60%, #14532d 100%) !important;
   border: 3px solid #ffffff !important;
-  box-shadow: 0 0 25px #22c55e !important;
-  pointer-events: none;
+  box-shadow: 0 0 24px #22c55e, 0 0 36px rgba(74, 222, 128, 0.65) !important;
 }
 
-.pep-spot.clicked-correct .spot-num {
+.pizza-hotspot.picked-topping::after {
+  content: '✓';
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
   background: #ffffff;
   color: #15803d;
+  font-size: 0.72rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #15803d;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
 }
 
 .cheese-spot {
@@ -3151,9 +3279,14 @@ html, body {
   .riddle-panel-container { padding: 16px 12px; border-radius: 16px; }
   .riddle-main-question { font-size: 1.3rem; }
   .interactive-pizza-wrapper { max-width: 310px; }
+  .pizza-tab-chip { font-size: 0.7rem; padding: 4px 6px; }
+  .req-pill { font-size: 0.72rem; padding: 3px 7px; }
+  .pizza-hint-quote { font-size: 0.84rem; }
   .sector-label { font-size: 0.63rem; padding: 3px 6px; letter-spacing: 0.2px; }
   .pizza-hotspot { width: 35px; height: 35px; }
   .spot-icon { font-size: 1rem; }
+  .pep-slice-svg { width: 20px; height: 20px; }
+  .pizza-hotspot.picked-topping::after { width: 15px; height: 15px; font-size: 0.62rem; top: -4px; right: -4px; }
   .spot-num { width: 17px; height: 17px; font-size: 0.65rem; top: -5px; right: -5px; }
 
   .emoji-rebus-display { font-size: 1.6rem; gap: 4px; }

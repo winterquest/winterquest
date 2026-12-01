@@ -619,8 +619,8 @@ document.addEventListener('DOMContentLoaded', () => {
       id: 'pizzaiolo',
       category: 'quests',
       title: 'Піцайоло',
-      desc: 'Розгадала секретний шифр із пепероні!',
-      hint: 'Знайди правильну послідовність шматочків пепероні (1 ➔ 4 ➔ 2).',
+      desc: 'Приготувала всі 3 святкові піци за рецептами!',
+      hint: 'Збери «Морський скарб», «Пепероні-бум» та «Овочевий рай» за підказками на піці.',
       icon: '🍕',
       required: true
     },
@@ -2307,25 +2307,73 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ----------------------------------------------------
-  // 8. ІНТЕРАКТИВНА ПІЦА (ПЕПЕРОНІ-ШИФР ТА ПУСТИШКИ)
+  // 8. ІНТЕРАКТИВНА ПІЦА (3 РЕЦЕПТИ НА ВСІХ 4 СЕКТОРАХ)
   // ----------------------------------------------------
-  const pepHotspots = document.querySelectorAll('.pep-spot');
-  const dummyHotspots = document.querySelectorAll('.dummy-spot');
+  const allPizzaHotspots = document.querySelectorAll('.pizza-hotspot');
   const toppingFeedback = document.getElementById('toppingFeedback');
   const feedbackIcon = document.getElementById('feedbackIcon');
   const feedbackMessage = document.getElementById('feedbackMessage');
 
-  const dot1 = document.getElementById('dot1');
-  const dot2 = document.getElementById('dot2');
-  const dot3 = document.getElementById('dot3');
+  const pizzaOverallBadge = document.getElementById('pizzaOverallBadge');
+  const pizzaTabChips = document.querySelectorAll('.pizza-tab-chip');
+  const recipeNameHeading = document.getElementById('recipeNameHeading');
+  const pizzaRequirementsRow = document.getElementById('pizzaRequirementsRow');
+  const pizzaHintQuote = document.getElementById('pizzaHintQuote');
 
-  // Правильний шифр: спочатку 1, потім 4, потім 2
-  const correctSequence = ['1', '4', '2'];
-  const currentClicks = [];
+  const PEP_MINI_SVG = '<svg class="req-mini-pep" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#b91c1c" stroke="#fef08a" stroke-width="2"/><circle cx="11" cy="11" r="2.2" fill="#fecaca"/><circle cx="21" cy="12" r="2" fill="#fef3c7"/><circle cx="15" cy="21" r="2.1" fill="#fef3c7"/></svg>';
 
-  function showFeedback(icon, msg, isError = false) {
+  const PIZZA_RECIPES = [
+    {
+      id: 'seafood_treasure',
+      title: '🍕 1. «Морський скарб»',
+      hint: '«Для цієї піци нам знадобляться два гості з морських глибин. Один із них має клешні, а інший ховається у мушлі. Додай до них сир, який плавиться від тепла, та один овоч для свіжості».',
+      reqs: [
+        { key: 'seafood', label: 'Морепродукти', icon: '🦀🦪', count: 2, matchRole: 'seafood', allowedSubtypes: ['crab', 'mussel'] },
+        { key: 'cheese', label: 'Сир', icon: '🧀', count: 1, matchRole: 'cheese' },
+        { key: 'veggie', label: 'Овоч', icon: '🥗', count: 1, matchRole: 'veggie' }
+      ],
+      wrongMessages: {
+        pep: 'Ковбаску пепероні залишимо для іншої піци — тут море, сир і овоч!',
+        seafood_wrong: 'Підказка каже про гостя з клешнями (краба) та того, хто ховається у мушлі (мідію)!'
+      }
+    },
+    {
+      id: 'pepperoni_boom',
+      title: '🍕 2. «Пепероні-бум»',
+      hint: '«Ця піца любить гостреньке! Поклади три кружечки ковбаски пепероні, додай два різновиди сиру, щоб вона стала ще смачнішою, і не забудь про один овоч».',
+      reqs: [
+        { key: 'pep', label: 'Пепероні', icon: PEP_MINI_SVG, count: 3, matchRole: 'pep' },
+        { key: 'cheese', label: 'Сири', icon: '🧀', count: 2, matchRole: 'cheese' },
+        { key: 'veggie', label: 'Овоч', icon: '🥗', count: 1, matchRole: 'veggie' }
+      ],
+      wrongMessages: {
+        seafood: 'У «Пепероні-бум» морепродукти не йдуть — шукай пепероні, сири та овоч!'
+      }
+    },
+    {
+      id: 'veggie_paradise',
+      title: '🍕 3. «Овочевий рай»',
+      hint: '«Ця піца збирає все найкраще з городу! Нам потрібні помідор, перець і оливки. Зверху додай сир, а на завершення поклади креветку — нехай навіть у овочевому раю буде морський гість».',
+      reqs: [
+        { key: 'veggie', label: 'Овочі', icon: '🍅🫑🫒', count: 3, matchRole: 'veggie', allowedSubtypes: ['tomato', 'bellpepper', 'olive'] },
+        { key: 'cheese', label: 'Сир', icon: '🧀', count: 1, matchRole: 'cheese' },
+        { key: 'seafood', label: 'Креветка', icon: '🦐', count: 1, matchRole: 'seafood', allowedSubtypes: ['shrimp'] }
+      ],
+      wrongMessages: {
+        pep: 'Для «Овочевого раю» пепероні не потрібна — шукай овочі, сир і креветку!',
+        veggie_wrong: 'Печериця класна, але в підказці потрібні саме помідор, перець і оливки!',
+        seafood_wrong: 'Для фінального штриху в рецепті просять саме креветку!'
+      }
+    }
+  ];
+
+  let activePizzaIdx = 0;
+  let pickedToppingIds = [];
+  let isPizzaTransitioning = false;
+
+  function showFeedback(iconHtml, msg, isError = false) {
     if (!toppingFeedback) return;
-    feedbackIcon.textContent = icon;
+    feedbackIcon.innerHTML = iconHtml;
     feedbackMessage.textContent = msg;
     toppingFeedback.classList.remove('hidden');
     toppingFeedback.style.borderColor = isError ? '#ef4444' : '#22c55e';
@@ -2345,82 +2393,192 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Обробка натискання на пепероні
-  pepHotspots.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      checkGourmetTasted('pep');
-      const id = btn.getAttribute('data-id');
+  function getHotspotData(id) {
+    const el = document.querySelector(`.pizza-hotspot[data-id="${id}"]`);
+    if (!el) return null;
+    return {
+      el,
+      id,
+      role: el.getAttribute('data-role'),
+      subtype: el.getAttribute('data-subtype'),
+      label: el.getAttribute('data-label') || 'Пепероні'
+    };
+  }
 
-      // Перевіряємо, чи цей крок правильний за чергою
-      const expectedStep = correctSequence[currentClicks.length];
-
-      if (id === expectedStep) {
-        // Правильний клік!
-        currentClicks.push(id);
-        btn.classList.add('clicked-correct');
-
-        // Оновлюємо індикатори прогресу
-        if (currentClicks.length === 1) {
-          dot1.textContent = '🟢';
-          showFeedback('🌶️', 'Є перший шматочок шифру! Шукай далі!');
-        } else if (currentClicks.length === 2) {
-          dot2.textContent = '🟢';
-          showFeedback('🔥', 'Чудово! Залишився останній шматочок!');
-        } else if (currentClicks.length === 3) {
-          dot3.textContent = '🟢';
-          showFeedback('🎉', 'БІНГО! Секретний шифр дружби розгадано!');
-          playToneEffect('fanfare');
-          recordSuccess();
-          unlockAchievement('pizzaiolo');
-
-          questProgress.isPizzaDone = true;
-          saveQuestProgress();
-
-          const rToNext = document.getElementById('riddleToNextBtn');
-          if (rToNext) rToNext.classList.remove('hidden');
-
-          // Розблоковуємо перехід до наступного блоку загадок
-          if (pizzaSuccessBox) {
-            pizzaSuccessBox.classList.remove('hidden');
-            setTimeout(() => {
-              scrollOverlayIfNeeded(pizzaSuccessBox);
-            }, 300);
-          }
+  function getReqProgress(recipe, req, pickedIds) {
+    let count = 0;
+    pickedIds.forEach(pid => {
+      const info = getHotspotData(pid);
+      if (!info) return;
+      if (info.role === req.matchRole) {
+        if (!req.allowedSubtypes || req.allowedSubtypes.includes(info.subtype)) {
+          count++;
         }
-      } else {
-        // Помилка в послідовності — скидання
-        currentClicks.length = 0;
-        dot1.textContent = '⚪';
-        dot2.textContent = '⚪';
-        dot3.textContent = '⚪';
-
-        pepHotspots.forEach(b => b.classList.remove('clicked-correct'));
-        showFeedback('❄️', 'Холодно! Спробуй інший порядок пепероні!', true);
-        playToneEffect('buzz');
-        shakeElement(btn);
-        recordMistake();
       }
     });
-  });
+    return count;
+  }
 
-  // Пустишки (Сир, Морепродукти, Овочева)
-  dummyHotspots.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const msg = btn.getAttribute('data-msg');
-      const role = btn.getAttribute('data-role');
-      checkGourmetTasted(role);
-      let icon = '🧀';
-      if (role === 'seafood') icon = '🦐';
-      if (role === 'veggie') icon = '🫒';
+  function renderPizzaRecipeUI() {
+    const doneSet = new Set(Array.isArray(questProgress.completedPizzas) ? questProgress.completedPizzas : []);
+    const displayIdx = questProgress.isPizzaDone ? PIZZA_RECIPES.length - 1 : activePizzaIdx;
+    const recipe = PIZZA_RECIPES[displayIdx];
 
-      showFeedback(icon, msg, true);
+    if (pizzaOverallBadge) {
+      pizzaOverallBadge.textContent = questProgress.isPizzaDone
+        ? 'Усі 3 готові! ✅'
+        : `Піца ${displayIdx + 1} з ${PIZZA_RECIPES.length}`;
+    }
+
+    pizzaTabChips.forEach(chip => {
+      const idx = parseInt(chip.getAttribute('data-recipe-idx'), 10);
+      const r = PIZZA_RECIPES[idx];
+      chip.classList.toggle('active', !questProgress.isPizzaDone && idx === displayIdx);
+      chip.classList.toggle('done', questProgress.isPizzaDone || doneSet.has(r.id));
+    });
+
+    if (recipeNameHeading) {
+      recipeNameHeading.textContent = questProgress.isPizzaDone
+        ? '🎉 Всі 3 святкові піци спечено!'
+        : recipe.title;
+    }
+
+    if (pizzaHintQuote) {
+      pizzaHintQuote.textContent = questProgress.isPizzaDone
+        ? 'Ти блискуче зібрала «Морський скарб», «Пепероні-бум» та «Овочевий рай»!'
+        : recipe.hint;
+    }
+
+    if (pizzaRequirementsRow) {
+      pizzaRequirementsRow.innerHTML = '';
+      recipe.reqs.forEach(req => {
+        const cur = questProgress.isPizzaDone ? req.count : Math.min(req.count, getReqProgress(recipe, req, pickedToppingIds));
+        const pill = document.createElement('span');
+        pill.className = 'req-pill' + (cur >= req.count ? ' done' : '');
+        pill.innerHTML = `${req.icon} <span>${req.label}: ${cur}/${req.count}</span>`;
+        pizzaRequirementsRow.appendChild(pill);
+      });
+    }
+
+    allPizzaHotspots.forEach(btn => {
+      const bid = btn.getAttribute('data-id');
+      btn.classList.toggle('picked-topping', !questProgress.isPizzaDone && pickedToppingIds.includes(bid));
+    });
+  }
+
+  function evaluateToppingChoice(btn) {
+    if (questProgress.isPizzaDone || isPizzaTransitioning) return;
+
+    const id = btn.getAttribute('data-id');
+    const role = btn.getAttribute('data-role');
+    const subtype = btn.getAttribute('data-subtype');
+    const label = btn.getAttribute('data-label') || 'Пепероні';
+    const recipe = PIZZA_RECIPES[activePizzaIdx];
+
+    if (pickedToppingIds.includes(id)) {
+      playToneEffect('pop');
+      showFeedback('✨', `«${label}» вже покладено на піцу!`);
+      return;
+    }
+
+    const matchingReq = recipe.reqs.find(r => r.matchRole === role);
+    if (!matchingReq) {
+      const msg = recipe.wrongMessages[role] || 'Цей інгредієнт не з цього рецепту!';
+      showFeedback('❄️', msg, true);
       playToneEffect('buzz');
       shakeElement(btn);
       recordMistake();
+      return;
+    }
+
+    if (matchingReq.allowedSubtypes && !matchingReq.allowedSubtypes.includes(subtype)) {
+      const specificMsg = recipe.wrongMessages[`${role}_wrong`] || recipe.wrongMessages[role] || 'За підказкою потрібен інший інгредієнт із цього сектору!';
+      showFeedback('❄️', specificMsg, true);
+      playToneEffect('buzz');
+      shakeElement(btn);
+      recordMistake();
+      return;
+    }
+
+    const currentCount = getReqProgress(recipe, matchingReq, pickedToppingIds);
+    if (currentCount >= matchingReq.count) {
+      playToneEffect('pop');
+      showFeedback('✨', `${matchingReq.label} вже набрано (${matchingReq.count}/${matchingReq.count})! Обери інший потрібний інгредієнт.`);
+      return;
+    }
+
+    // Правильний інгредієнт!
+    pickedToppingIds.push(id);
+    questProgress.pizzaIndex = activePizzaIdx;
+    questProgress.currentPizzaPicked = [...pickedToppingIds];
+    saveQuestProgress();
+
+    const iconHtml = role === 'pep' ? PEP_MINI_SVG : (btn.querySelector('.spot-icon')?.textContent || '🍕');
+    playToneEffect('pop');
+    renderPizzaRecipeUI();
+
+    const allSatisfied = recipe.reqs.every(r => getReqProgress(recipe, r, pickedToppingIds) >= r.count);
+    if (!allSatisfied) {
+      showFeedback(iconHtml, `Додано: ${label}! Продовжуй за рецептом ✨`);
+      return;
+    }
+
+    // Поточна піца зібрана повністю!
+    const doneList = Array.isArray(questProgress.completedPizzas) ? questProgress.completedPizzas : [];
+    if (!doneList.includes(recipe.id)) doneList.push(recipe.id);
+    questProgress.completedPizzas = doneList;
+
+    if (activePizzaIdx < PIZZA_RECIPES.length - 1) {
+      isPizzaTransitioning = true;
+      playToneEffect('chime');
+      showFeedback('🎉', `${recipe.title} готова! Готуємо наступну піцу...`);
+      renderPizzaRecipeUI();
+
+      setTimeout(() => {
+        activePizzaIdx++;
+        pickedToppingIds = [];
+        questProgress.pizzaIndex = activePizzaIdx;
+        questProgress.currentPizzaPicked = [];
+        saveQuestProgress();
+        isPizzaTransitioning = false;
+        renderPizzaRecipeUI();
+        showFeedback('🍕', `Нове замовлення: ${PIZZA_RECIPES[activePizzaIdx].title}!`);
+      }, 1150);
+    } else {
+      // Усі 3 піци готові!
+      pickedToppingIds = [];
+      questProgress.isPizzaDone = true;
+      questProgress.currentPizzaPicked = [];
+      saveQuestProgress();
+
+      playToneEffect('fanfare');
+      recordSuccess();
+      unlockAchievement('pizzaiolo');
+      renderPizzaRecipeUI();
+      showFeedback('🎉', 'БІНГО! Усі 3 святкові піци готові!');
+
+      const rToNext = document.getElementById('riddleToNextBtn');
+      if (rToNext) rToNext.classList.remove('hidden');
+
+      if (pizzaSuccessBox) {
+        pizzaSuccessBox.classList.remove('hidden');
+        setTimeout(() => {
+          scrollOverlayIfNeeded(pizzaSuccessBox);
+        }, 300);
+      }
+    }
+  }
+
+  allPizzaHotspots.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const role = btn.getAttribute('data-role');
+      checkGourmetTasted(role);
+      evaluateToppingChoice(btn);
     });
   });
+
+  renderPizzaRecipeUI();
 
   // ----------------------------------------------------
   // 10. ПЕРЕХІД ДО НОВОГО БЛОКУ ЗАГАДОК
@@ -2970,9 +3128,12 @@ document.addEventListener('DOMContentLoaded', () => {
           } else if (questProgress.isEmojiDone) {
             resumeStageDesc.textContent = 'Емодзі-ребус розгадано, попереду друга загадка 🎀';
           } else if (questProgress.isPizzaDone) {
-            resumeStageDesc.textContent = 'Шифр піци розгадано! Наступні зимові загадки чекають 🍕';
+            resumeStageDesc.textContent = 'Усі 3 піци спечено! Наступні зимові загадки чекають 🍕';
           } else if (questProgress.isFriendDone) {
-            resumeStageDesc.textContent = 'Подругу вгадано, розгадуй піцу 🍕';
+            const donePizzas = Array.isArray(questProgress.completedPizzas) ? questProgress.completedPizzas.length : 0;
+            resumeStageDesc.textContent = donePizzas > 0
+              ? `Приготовано піц: ${donePizzas} із 3 🍕`
+              : 'Подругу вгадано, приготуй 3 святкові піци 🍕';
           } else {
             resumeStageDesc.textContent = 'Ти увійшла до зимової казки ❄️';
           }
@@ -2998,22 +3159,25 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // 3. Піца
+    // 3. Піца (3 рецепти)
     if (Array.isArray(questProgress.tastedPizzas)) {
       questProgress.tastedPizzas.forEach(f => tastedPizzas.add(f));
     }
+    const savedDonePizzas = Array.isArray(questProgress.completedPizzas) ? questProgress.completedPizzas : [];
+    const savedPizzaIdx = Number(questProgress.pizzaIndex || 0);
     if (questProgress.isPizzaDone) {
-      if (dot1) dot1.textContent = '🟢';
-      if (dot2) dot2.textContent = '🟢';
-      if (dot3) dot3.textContent = '🟢';
-      correctSequence.forEach(pid => {
-        const spot = document.querySelector(`.pep-spot[data-id="${pid}"]`);
-        if (spot) spot.classList.add('clicked-correct');
-      });
+      activePizzaIdx = PIZZA_RECIPES.length - 1;
+      pickedToppingIds = [];
       if (pizzaSuccessBox) pizzaSuccessBox.classList.remove('hidden');
       const rToNext = document.getElementById('riddleToNextBtn');
       if (rToNext) rToNext.classList.remove('hidden');
+    } else {
+      activePizzaIdx = Math.min(PIZZA_RECIPES.length - 1, Math.max(savedPizzaIdx, savedDonePizzas.length));
+      pickedToppingIds = (activePizzaIdx === savedPizzaIdx && Array.isArray(questProgress.currentPizzaPicked))
+        ? [...questProgress.currentPizzaPicked]
+        : [];
     }
+    renderPizzaRecipeUI();
 
     // 4. Емодзі
     if (questProgress.isEmojiDone) {

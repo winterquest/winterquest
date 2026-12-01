@@ -357,96 +357,135 @@
           <div class="clue-scroll-card">
             <div class="clue-title-row">
               <span class="clue-icon">📜</span>
-              <h3>Секретний рецепт дружби</h3>
+              <h3>Секретні рецепти піци</h3>
+              <span class="pizza-overall-badge" id="pizzaOverallBadge">Піца 1 з 3</span>
             </div>
+
             <p class="clue-text" id="clueHintText">
-              🎉 <strong>Бінго! Це Настя!</strong> А ось і ваша спільна 4-смакова піца!<br>
-              <strong>Шифр:</strong> Натисни на <span class="highlight-pep">3 правильні пепероні</span> у вірному порядку!
+              🎉 <strong>Бінго! Це Настя!</strong> Приготуй для вас <strong>3 святкові піци</strong> — натискай потрібні інгредієнти просто на піці за підказкою:
             </p>
-            <div class="clue-status-tracker">
-              <span>Прогрес шифру:</span>
-              <div class="tracker-dots">
-                <span class="dot" id="dot1">⚪</span>
-                <span class="dot" id="dot2">⚪</span>
-                <span class="dot" id="dot3">⚪</span>
+
+            <!-- Індикатор 3 піц -->
+            <div class="pizza-recipes-tabs" id="pizzaRecipesTabs">
+              <div class="pizza-tab-chip active" data-recipe-idx="0">🍕 1. Морський скарб</div>
+              <div class="pizza-tab-chip" data-recipe-idx="1">🍕 2. Пепероні-бум</div>
+              <div class="pizza-tab-chip" data-recipe-idx="2">🍕 3. Овочевий рай</div>
+            </div>
+
+            <!-- Картка поточної піци -->
+            <div class="active-recipe-box" id="activeRecipeBox">
+              <div class="recipe-name-heading" id="recipeNameHeading">🍕 1. «Морський скарб»</div>
+              <div class="recipe-needs-block">
+                <span class="recipe-needs-label">Що потрібно покласти:</span>
+                <div class="pizza-requirements-row" id="pizzaRequirementsRow"></div>
               </div>
+              <p class="pizza-hint-quote" id="pizzaHintQuote">
+                «Для цієї піци нам знадобляться два гості з морських глибин. Один із них має клешні, а інший ховається у мушлі. Додай до них сир, який плавиться від тепла, та один овоч для свіжості».
+              </p>
             </div>
           </div>
 
           <!-- Сповіщення від начинки -->
           <div class="topping-feedback-bubble hidden" id="toppingFeedback">
-            <span id="feedbackIcon">🌶️</span>
-            <span id="feedbackMessage">Пепероні прийнято!</span>
+            <span id="feedbackIcon">🍕</span>
+            <span id="feedbackMessage">Інгредієнт додано!</span>
           </div>
 
           <!-- КОЛО ПІЦИ (4 КУСОЧКИ З ІНТЕРАКТИВОМ) -->
           <div class="interactive-pizza-wrapper">
             <img src="pizza.png" alt="Чотири смаки піци" class="round-pizza-img">
 
-            <div class="sector-label label-pepperoni">🍕 Пепероні (Квест)</div>
+            <div class="sector-label label-pepperoni">🍕 Пепероні</div>
             <div class="sector-label label-cheese">🧀 4 Сири</div>
             <div class="sector-label label-seafood">🦐 Морепродукти</div>
-            <div class="sector-label label-veggie">🫒 Овочева</div>
+            <div class="sector-label label-veggie">🥗 Овочева</div>
 
-            <!-- 5 пеперонин (порядок 1 -> 4 -> 2) -->
-            <button type="button" class="pizza-hotspot pep-spot" data-role="pep" data-id="1" style="left: 24%; top: 20%;" title="Пепероні №1">
-              <span class="spot-icon">🌶️</span>
-              <span class="spot-num">1</span>
+            <!-- 5 кружечків пепероні (іконка ковбаски пепероні замість перчика) -->
+            <button type="button" class="pizza-hotspot pep-spot" data-role="pep" data-subtype="pep" data-id="pep_1" style="left: 22%; top: 20%;" title="Пепероні (класична)">
+              <span class="spot-icon pep-icon-wrap" aria-hidden="true">
+                <svg class="pep-slice-svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#b91c1c" stroke="#fef08a" stroke-width="2"/><circle cx="11" cy="10" r="2.2" fill="#fecaca"/><circle cx="21" cy="11" r="1.8" fill="#fef3c7"/><circle cx="13" cy="21" r="2.1" fill="#fef3c7"/><circle cx="21" cy="20" r="1.7" fill="#fecaca"/><circle cx="16" cy="15" r="1.5" fill="#fca5a5"/></svg>
+              </span>
               <span class="hotspot-pulse pep-pulse"></span>
             </button>
-            <button type="button" class="pizza-hotspot pep-spot" data-role="pep" data-id="2" style="left: 40%; top: 36%;" title="Пепероні №2">
-              <span class="spot-icon">🌶️</span>
-              <span class="spot-num">2</span>
+            <button type="button" class="pizza-hotspot pep-spot" data-role="pep" data-subtype="pep" data-id="pep_2" style="left: 40%; top: 19%;" title="Пепероні (підрум'янена)">
+              <span class="spot-icon pep-icon-wrap" aria-hidden="true">
+                <svg class="pep-slice-svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#b91c1c" stroke="#fef08a" stroke-width="2"/><circle cx="11" cy="10" r="2.2" fill="#fecaca"/><circle cx="21" cy="11" r="1.8" fill="#fef3c7"/><circle cx="13" cy="21" r="2.1" fill="#fef3c7"/><circle cx="21" cy="20" r="1.7" fill="#fecaca"/><circle cx="16" cy="15" r="1.5" fill="#fca5a5"/></svg>
+              </span>
               <span class="hotspot-pulse pep-pulse"></span>
             </button>
-            <button type="button" class="pizza-hotspot pep-spot" data-role="pep" data-id="3" style="left: 14%; top: 32%;" title="Пепероні №3">
-              <span class="spot-icon">🌶️</span>
-              <span class="spot-num">3</span>
+            <button type="button" class="pizza-hotspot pep-spot" data-role="pep" data-subtype="pep" data-id="pep_3" style="left: 14%; top: 34%;" title="Пепероні (пікантна)">
+              <span class="spot-icon pep-icon-wrap" aria-hidden="true">
+                <svg class="pep-slice-svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#b91c1c" stroke="#fef08a" stroke-width="2"/><circle cx="11" cy="10" r="2.2" fill="#fecaca"/><circle cx="21" cy="11" r="1.8" fill="#fef3c7"/><circle cx="13" cy="21" r="2.1" fill="#fef3c7"/><circle cx="21" cy="20" r="1.7" fill="#fecaca"/><circle cx="16" cy="15" r="1.5" fill="#fca5a5"/></svg>
+              </span>
               <span class="hotspot-pulse pep-pulse"></span>
             </button>
-            <button type="button" class="pizza-hotspot pep-spot" data-role="pep" data-id="4" style="left: 28%; top: 43%;" title="Пепероні №4">
-              <span class="spot-icon">🌶️</span>
-              <span class="spot-num">4</span>
+            <button type="button" class="pizza-hotspot pep-spot" data-role="pep" data-subtype="pep" data-id="pep_4" style="left: 38%; top: 34%;" title="Пепероні (соковита)">
+              <span class="spot-icon pep-icon-wrap" aria-hidden="true">
+                <svg class="pep-slice-svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#b91c1c" stroke="#fef08a" stroke-width="2"/><circle cx="11" cy="10" r="2.2" fill="#fecaca"/><circle cx="21" cy="11" r="1.8" fill="#fef3c7"/><circle cx="13" cy="21" r="2.1" fill="#fef3c7"/><circle cx="21" cy="20" r="1.7" fill="#fecaca"/><circle cx="16" cy="15" r="1.5" fill="#fca5a5"/></svg>
+              </span>
               <span class="hotspot-pulse pep-pulse"></span>
             </button>
-            <button type="button" class="pizza-hotspot pep-spot" data-role="pep" data-id="5" style="left: 40%; top: 21%;" title="Пепероні №5">
-              <span class="spot-icon">🌶️</span>
-              <span class="spot-num">5</span>
+            <button type="button" class="pizza-hotspot pep-spot" data-role="pep" data-subtype="pep" data-id="pep_5" style="left: 27%; top: 44%;" title="Пепероні (хрустка)">
+              <span class="spot-icon pep-icon-wrap" aria-hidden="true">
+                <svg class="pep-slice-svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#b91c1c" stroke="#fef08a" stroke-width="2"/><circle cx="11" cy="10" r="2.2" fill="#fecaca"/><circle cx="21" cy="11" r="1.8" fill="#fef3c7"/><circle cx="13" cy="21" r="2.1" fill="#fef3c7"/><circle cx="21" cy="20" r="1.7" fill="#fecaca"/><circle cx="16" cy="15" r="1.5" fill="#fca5a5"/></svg>
+              </span>
               <span class="hotspot-pulse pep-pulse"></span>
             </button>
 
-            <!-- Пустишки -->
-            <button type="button" class="pizza-hotspot dummy-spot cheese-spot" data-role="cheese" data-msg="🧀 Сир тягнеться, але мовчить! Тобі потрібне щось пікантніше з ковбаскою!" style="left: 68%; top: 22%;" title="Сир та базилік">
+            <!-- 3 кружечки сиру -->
+            <button type="button" class="pizza-hotspot cheese-spot" data-role="cheese" data-subtype="mozzarella" data-id="cheese_1" data-label="Моцарела" style="left: 63%; top: 19%;" title="Сир Моцарела (ніжно плавиться)">
               <span class="spot-icon">🧀</span>
               <span class="hotspot-pulse cheese-pulse"></span>
             </button>
-            <button type="button" class="pizza-hotspot dummy-spot cheese-spot" data-role="cheese" data-msg="🧀 Дорблю шепоче: ні, шукай пепероні!" style="left: 78%; top: 36%;" title="Горгонзола">
+            <button type="button" class="pizza-hotspot cheese-spot" data-role="cheese" data-subtype="gorgonzola" data-id="cheese_2" data-label="Горгонзола" style="left: 81%; top: 30%;" title="Сир Горгонзола (Дорблю)">
+              <span class="spot-icon">🧀</span>
+              <span class="hotspot-pulse cheese-pulse"></span>
+            </button>
+            <button type="button" class="pizza-hotspot cheese-spot" data-role="cheese" data-subtype="parmesan" data-id="cheese_3" data-label="Пармезан" style="left: 66%; top: 39%;" title="Сир Пармезан">
               <span class="spot-icon">🧀</span>
               <span class="hotspot-pulse cheese-pulse"></span>
             </button>
 
-            <button type="button" class="pizza-hotspot dummy-spot seafood-spot" data-role="seafood" data-msg="🦐 Креветка махає хвостиком: смачно, але це не пепероні!" style="left: 23%; top: 68%;" title="Королівська креветка">
+            <!-- 4 кружечки морепродуктів -->
+            <button type="button" class="pizza-hotspot seafood-spot" data-role="seafood" data-subtype="shrimp" data-id="sea_shrimp" data-label="Креветка" style="left: 17%; top: 61%;" title="Королівська креветка">
               <span class="spot-icon">🦐</span>
               <span class="hotspot-pulse seafood-pulse"></span>
             </button>
-            <button type="button" class="pizza-hotspot dummy-spot seafood-spot" data-role="seafood" data-msg="🦑 Кільце кальмара: холодно! Шукай ковбаски чорізо!" style="left: 36%; top: 76%;" title="Кальмар">
+            <button type="button" class="pizza-hotspot seafood-spot" data-role="seafood" data-subtype="crab" data-id="sea_crab" data-label="Краб" style="left: 35%; top: 58%;" title="Краб (має клешні)">
+              <span class="spot-icon">🦀</span>
+              <span class="hotspot-pulse seafood-pulse"></span>
+            </button>
+            <button type="button" class="pizza-hotspot seafood-spot" data-role="seafood" data-subtype="mussel" data-id="sea_mussel" data-label="Мідія у мушлі" style="left: 23%; top: 78%;" title="Мідія (ховається у мушлі)">
+              <span class="spot-icon">🦪</span>
+              <span class="hotspot-pulse seafood-pulse"></span>
+            </button>
+            <button type="button" class="pizza-hotspot seafood-spot" data-role="seafood" data-subtype="squid" data-id="sea_squid" data-label="Кальмар" style="left: 41%; top: 75%;" title="Кільце кальмара">
               <span class="spot-icon">🦑</span>
               <span class="hotspot-pulse seafood-pulse"></span>
             </button>
 
-            <button type="button" class="pizza-hotspot dummy-spot veggie-spot" data-role="veggie" data-msg="🫒 Оливка каже: ми корисні, але секрет схований у м'ясній частині!" style="left: 72%; top: 66%;" title="Маслина">
+            <!-- 4 кружечки овочів (помідор, перець, оливки, печериця) -->
+            <button type="button" class="pizza-hotspot veggie-spot" data-role="veggie" data-subtype="tomato" data-id="veg_tomato" data-label="Помідор" style="left: 61%; top: 60%;" title="Соковитий помідор">
+              <span class="spot-icon">🍅</span>
+              <span class="hotspot-pulse veggie-pulse"></span>
+            </button>
+            <button type="button" class="pizza-hotspot veggie-spot" data-role="veggie" data-subtype="bellpepper" data-id="veg_pepper" data-label="Перець" style="left: 79%; top: 59%;" title="Солодкий перець">
+              <span class="spot-icon">🫑</span>
+              <span class="hotspot-pulse veggie-pulse"></span>
+            </button>
+            <button type="button" class="pizza-hotspot veggie-spot" data-role="veggie" data-subtype="olive" data-id="veg_olive" data-label="Оливки" style="left: 60%; top: 78%;" title="Оливки">
               <span class="spot-icon">🫒</span>
               <span class="hotspot-pulse veggie-pulse"></span>
             </button>
-            <button type="button" class="pizza-hotspot dummy-spot veggie-spot" data-role="veggie" data-msg="🍄 Грибочок хитає капелюшком: спробуй пепероні!" style="left: 62%; top: 80%;" title="Печериця">
+            <button type="button" class="pizza-hotspot veggie-spot" data-role="veggie" data-subtype="mushroom" data-id="veg_mushroom" data-label="Печериця" style="left: 77%; top: 76%;" title="Печериця">
               <span class="spot-icon">🍄</span>
               <span class="hotspot-pulse veggie-pulse"></span>
             </button>
           </div>
 
-          <!-- Кнопка переходу далі після розгадки піци -->
+          <!-- Кнопка переходу далі після приготування всіх 3 піц -->
           <div id="pizzaSuccessBox" class="pizza-success-action hidden">
-            <p class="success-notice">🎉 Шифр розгадано! Але на тебе чекають ще таємничі загадки!</p>
+            <p class="success-notice">🎉 Всі 3 святкові піци спечено! Але на тебе чекають ще таємничі загадки!</p>
             <button id="toHolidayQuestBtn" class="festive-action-btn next-quest-big-btn">
               <span>Перейти до наступних загадок 🎁✨</span>
             </button>
