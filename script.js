@@ -2748,14 +2748,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (swingingKeychain) {
     swingingKeychain.addEventListener('click', () => {
-      playToneEffect('pop');
+      playToneEffect('chime');
+      const rect = swingingKeychain.getBoundingClientRect();
+      const burstX = rect.left + rect.width / 2;
+      const burstY = rect.top + rect.height * 0.28;
+      spawnConfettiBurst(burstX, burstY, 85);
+
       const img = swingingKeychain.querySelector('.keychain-graphic');
       if (img) {
-        img.style.transition = 'transform 0.4s ease';
-        img.style.transform = 'scale(1.25) rotate(20deg)';
+        img.style.transition = 'transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        img.style.transform = 'scale(1.22) rotate(-12deg)';
         setTimeout(() => {
           img.style.transform = 'scale(1) rotate(0deg)';
-        }, 400);
+        }, 350);
       }
     });
   }
@@ -2976,7 +2981,109 @@ document.addEventListener('DOMContentLoaded', () => {
     showStage('finalModal');
   }
 
+  let confettiCanvasEl = null;
+  let confettiCtxEl = null;
+  let confettiPieces = [];
+  let confettiRafId = null;
+
+  function ensureConfettiOverlayCanvas() {
+    if (!confettiCanvasEl) {
+      confettiCanvasEl = document.createElement('canvas');
+      confettiCanvasEl.id = 'confettiOverlayCanvas';
+      confettiCanvasEl.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:950;';
+      document.body.appendChild(confettiCanvasEl);
+      confettiCtxEl = confettiCanvasEl.getContext('2d');
+      window.addEventListener('resize', () => {
+        if (confettiCanvasEl) {
+          confettiCanvasEl.width = window.innerWidth;
+          confettiCanvasEl.height = window.innerHeight;
+        }
+      });
+    }
+    if (confettiCanvasEl.width !== window.innerWidth || confettiCanvasEl.height !== window.innerHeight) {
+      confettiCanvasEl.width = window.innerWidth;
+      confettiCanvasEl.height = window.innerHeight;
+    }
+  }
+
+  function runConfettiLoop() {
+    if (!confettiCtxEl || !confettiCanvasEl) {
+      confettiRafId = null;
+      return;
+    }
+    const cw = confettiCanvasEl.width;
+    const ch = confettiCanvasEl.height;
+    confettiCtxEl.clearRect(0, 0, cw, ch);
+
+    for (let i = confettiPieces.length - 1; i >= 0; i--) {
+      const p = confettiPieces[i];
+      p.vx *= p.drag;
+      p.vy += p.gravity;
+      p.x += p.vx + Math.sin(p.wobble) * 0.9;
+      p.y += p.vy;
+      p.rot += p.vRot;
+      p.wobble += p.wobbleSpeed;
+      if (p.y > ch * 0.72) {
+        p.alpha -= 0.025;
+      } else {
+        p.alpha -= 0.004;
+      }
+      if (p.alpha <= 0 || p.y > ch + 40) {
+        confettiPieces.splice(i, 1);
+        continue;
+      }
+      confettiCtxEl.save();
+      confettiCtxEl.globalAlpha = Math.max(0, p.alpha);
+      confettiCtxEl.translate(p.x, p.y);
+      confettiCtxEl.rotate(p.rot);
+      confettiCtxEl.fillStyle = p.color;
+      if (p.shape === 'circle') {
+        confettiCtxEl.beginPath();
+        confettiCtxEl.arc(0, 0, p.w * 0.45, 0, Math.PI * 2);
+        confettiCtxEl.fill();
+      } else {
+        confettiCtxEl.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.cos(p.wobble));
+      }
+      confettiCtxEl.restore();
+    }
+
+    if (confettiPieces.length > 0) {
+      confettiRafId = requestAnimationFrame(runConfettiLoop);
+    } else {
+      confettiCtxEl.clearRect(0, 0, cw, ch);
+      confettiRafId = null;
+    }
+  }
+
+  function spawnConfettiBurst(originX, originY, count = 85) {
+    ensureConfettiOverlayCanvas();
+    const colors = ['#fde047', '#ef4444', '#38bdf8', '#4ade80', '#f472b6', '#fb923c', '#ffffff'];
+    for (let i = 0; i < count; i++) {
+      confettiPieces.push({
+        x: originX + (Math.random() - 0.5) * 34,
+        y: originY + (Math.random() - 0.5) * 18,
+        vx: (Math.random() - 0.5) * 11.5,
+        vy: -(Math.random() * 8.5 + 3.5),
+        gravity: 0.24 + Math.random() * 0.08,
+        drag: 0.985,
+        w: Math.random() * 6 + 6,
+        h: Math.random() * 4 + 4,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.24,
+        wobble: Math.random() * Math.PI * 2,
+        wobbleSpeed: 0.08 + Math.random() * 0.08,
+        shape: Math.random() < 0.3 ? 'circle' : 'rect',
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 1
+      });
+    }
+    if (!confettiRafId) {
+      confettiRafId = requestAnimationFrame(runConfettiLoop);
+    }
+  }
+
   function launchMegaConfetti() {
+    spawnConfettiBurst(window.innerWidth / 2, window.innerHeight * 0.42, 120);
     const confettiColors = ['#fde047', '#ef4444', '#38bdf8', '#4ade80', '#ffffff', '#fb923c'];
     for (let i = 0; i < 150; i++) {
       snowSparkles.push({
